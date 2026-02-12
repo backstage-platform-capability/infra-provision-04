@@ -1,0 +1,46 @@
+windows_vms:
+
+
+linux_vms:
+
+
+  - name: "{{ lvm.vm_name }}"
+    resource_group_name: "{{ values.dependencies[0].subscription.resource_group_name }}"
+    admin_username: "{{ values.dependencies[0].subscription.admin_username }}"
+    key_vault_name: "{{ values.dependencies[0].subscription.key_vault_name }}"
+    key_vault_resource_group_name: "{{ values.dependencies[0].subscription.resource_group_name }}"
+    size: "{{ values.dependencies[0].subscription.sku }}"
+    network_interface_names:
+      - "{{ values.dependencies[0].subscription.nic_name }}-{{ loop.index }}"
+    os_disk_storage_account_type: "{{ values.dependencies[0].subscription.os_disk_type }}"
+    source_image_offer: "UbuntuServer"
+    source_image_publisher: "Canonical"
+    source_image_sku: "{{ values.dependencies[0].subscription.os_version }}"
+    source_image_version: "latest"
+
+
+
+network_interfaces:
+
+  - name: "{{ values.dependencies[0].subscription.nic_name }}-{{ loop.index }}"
+    ip_configurations:
+      - name: "ip-config-{{ loop.index }}"
+        vnet_name: "{{ values.dependencies[0].subscription.vnet_name }}"
+        subnet_name: "{{ values.dependencies[0].subscription.subnet_name }}"
+        vnet_resource_group_name: "{{ values.dependencies[0].subscription.resource_group_name }}"
+
+
+attach_managed_disks:
+
+  - virtual_machine_name: "{{ vm.vm_name }}"
+    managed_data_disk_name: "{{ values.dependencies[0].subscription.managed_disk_name }}-{{ loop.index }}"
+
+
+disk_init:
+
+  - virtual_machine_name: "{{ vm.vm_name }}"
+    re_run_disk_init: false
+    partitions:
+      - lun: 0
+        size: "{{ values.dependencies[0].subscription.disk_size }}"
+        mount: "{{ values.dependencies[0].subscription.disk_mount }}"
